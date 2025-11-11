@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Care App</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="shortcut icon" href="assets/chat-ai-fill.svg" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo">Laporin.ID</div>
+            <ul class="nav-links">
+                <li><a href="#home">Beranda</a></li>
+                <li><a href="#map">Peta Laporan</a></li>
+                <li><a href="#report">Laporan</a></li>
+                <li><a href="#about">Tentang</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="container">
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h2>Selamat Datang di</h2>
+                    <h1>Laporin.ID</h1>
+                    <p>Platform pengaduan masyarakat untuk membangun kota yang lebih baik bersama-sama.</p>
+
+                    <div class="hero-actions">
+                        <a href="#about" class="btn-hero">Selengkapnya</a>
+                        <div class="stars">
+                        <i class="ri-shining-2-fill"></i>
+                        <i class="ri-shining-2-fill"></i>
+                        <i class="ri-shining-2-fill"></i>
+                        <i class="ri-shining-2-fill"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-image">
+                    <img src="assets/hero img.png" alt="Hand holding phone illustration" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Map & Statistic -->
+        <section class="map-section">
+            <h2 class="section-title">Peta Lokasi Laporan</h2>
+
+            <div class="map-wrapper">
+                <div class="map-container">
+                <div id="map"></div>
+                <button class="btn-add" onclick="openModal()">+ Tambah Laporan</button>
+                </div>
+
+                <div class="stats-overlay">
+                <div class="stat-card">
+                    <div class="stat-number" id="status-total">0</div>
+                    <div class="stat-label">Total Laporan</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="status-pending">0</div>
+                    <div class="stat-label">Menunggu</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="status-progress">0</div>
+                    <div class="stat-label">Diproses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="status-resolved">0</div>
+                    <div class="stat-label">Selesai</div>
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Section -->
+        <section id="report" class="reports-section">
+            <div class="section-header">
+                <h2 class="section-title">Data Laporan Terbaru</h2>
+            </div>
+
+            <div class="filter-section">
+                <div class="search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="text" id="search" placeholder="Cari Laporan..." autocomplete="off"/>
+                </div>
+
+                <div class="filter-content">
+                    <div class="filter-sidebar">
+                        <h3>Pilih Kategori</h3>
+                        <button class="filter-btn active">Semua</button>
+                        <button class="filter-btn">Menunggu</button>
+                        <button class="filter-btn">Diproses</button>
+                        <button class="filter-btn">Selesai</button>
+                    </div>
+
+                    <div class="reports-grid" id="reportList">
+                        <!-- Card laporan di-generate otomatis dari JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Lapoin.ID | Bersama membangun kota yang lebih baik.</p>
+    </footer>
+    
+    <!-- Modal -->
+    <div class="modal" id="modalTambah">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Laporan Baru</h2>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <form id="addForm" action="" class="report-form">
+                <!-- id -->
+                <input type="hidden">
+
+                <div class="form-group">
+                    <label for="judul">Judul Laporan *</label>
+                    <input id="judul" type="text" placeholder="Contoh: Jalan Berlubang di Jl, Sudirman"  autocomplete="off" required >
+                </div>
+
+                <div class="form-group">
+                    <label for="kategori">Kategori *</label>
+                    <select id="kategori" required> 
+                        <option value="">Pilih Kategori</option>
+                        <option value="jalan">Jalan & Infrastruktur</option>
+                        <option value="kebersihan">Kebersihan</option>
+                        <option value="lampu">Lampu Jalan</option>
+                        <option value="drainase">Drainase</option>
+                        <option value="fasilitas">Fasilitas Umum</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">Deskripsi Laporan *</label>
+                    <textarea id="deskripsi" rows="4" placeholder="Jelaskan detail masalah yang ingin dilaporkan."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="lokasi">Lokasi *</label>
+                    <input id="lokasi" type="text" placeholder="Contoh: Jl. Soedirman No.123"  autocomplete="off" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kecamatan">Kecamatan *</label>
+                        <input id="kecamatan" type="text" placeholder="Jonggol"  autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="keluarahan">Kelurahan *</label>
+                        <input id="kelurahan" type="text" placeholder="Sukasirna"  autocomplete="off" required>
+                    </div>
+                </div>
+                
+                <div class="form-divider"></div>
+
+                <div class="form-group">
+                    <label for="nama">Nama Pelapor *</label>
+                    <input id="nama" type="text" placeholder="Nama Lengkap"  autocomplete="off" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input id="email" type="email" placeholder="Contoh: user@gmail.com"  autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telepon">No. Telepon *</label>
+                        <input id="telepon" type="number" placeholder="08xxxxxxxxxx" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn-submit">Kirim Laporan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail -->
+    <div class="modal" id="modalDetail">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Laporan</h2>
+                <button class="btn-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Judul + Kategori -->
+                <div class="title-row">
+                    <h3 id="detail-title">Judul Laporan</h3>
+                    <span id="detail-category">Kategori</span>
+                </div>
+
+                <!-- Deskripsi -->
+                <p id="detail-description">
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolores, repellendus.
+                </p>
+
+                <div class="form-divider-detail"></div>
+
+                <!-- Nama & Email -->
+                <div class="info-row">
+                    <span id="detail-name">Afifah Asyadu</span>
+                    <span id="detail-email">quisha@gmail.com</span>
+                </div>
+
+                <!-- Lokasi, Kecamatan, Kelurahan, Telepon -->
+                <div class="data-group">
+                    <div class="data-field">
+                        <strong>Lokasi:</strong>
+                        <span id="detail-location">blablabla</span>
+                    </div>
+                    <div class="data-field">
+                        <strong>Kecamatan:</strong>
+                        <span id="detail-kecamatan">blablabla</span>
+                    </div>
+                    <div class="data-field">
+                        <strong>Kelurahan:</strong>
+                        <span id="detail-kelurahan">blablabla</span>
+                    </div>
+                    <div class="data-field">
+                        <strong>No Telepon:</strong>
+                        <span id="detail-phone">blablabla</span>
+                    </div>
+                </div>
+
+            <!-- Status & Tanggal -->
+                <div class="status-row">
+                    <span id="detail-status">Status</span>
+                    <span id="detail-date">31/01/2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- JS -->
+    <script src="js/ui.js"></script>
+    <script src="js/reportManager.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/map.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+</body>
+</html>
